@@ -43,6 +43,22 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
                 boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
+                boolean isDate = t.matches(".*(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد).*")
+                    && t.length() < 40 && !t.contains(name);
+                if (isDate) {
+                    try {
+                        TextView tv = (TextView) param.thisObject;
+                        int size = (int) (tv.getTextSize()*1.8f);
+                        BitmapDrawable d = new BitmapDrawable(tv.getResources(), getCircle(tv.getContext()));
+                        d.setBounds(0, 0, size, size);
+                        SpannableStringBuilder b = new SpannableStringBuilder();
+                        b.append("\uFFFC ").append(name).append("  •  ").append(t);
+                        b.setSpan(new ImageSpan(d, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        b.setSpan(new StyleSpan(Typeface.BOLD), 0, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        param.args[0] = b;
+                    } catch (Throwable e) { XposedBridge.log(e); }
+                    return;
+                }
                 if (t.length() > 8 || t.contains(name)
                     || !t.matches("^[0-9٠-٩]{1,2}[:：][0-9٠-٩]{2}.*")) return;
                 try {
