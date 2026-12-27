@@ -4,7 +4,7 @@ import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.style.ImageSpan;
+import android.text.style.ImageSpan; import android.text.style.StyleSpan; import android.graphics.Typeface;
 import android.widget.TextView;
 import de.robv.android.xposed.*;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
@@ -22,6 +22,11 @@ public class MainHook implements IXposedHookLoadPackage {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setShader(new BitmapShader(sq, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         cv.drawCircle(s/2f, s/2f, s/2f, p);
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(s*0.07f);
+        ring.setColor(Color.RED);
+        cv.drawCircle(s/2f, s/2f, s/2f - s*0.035f, ring);
         return circle;
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
@@ -42,7 +47,7 @@ public class MainHook implements IXposedHookLoadPackage {
                     || !t.matches("^[0-9٠-٩]{1,2}[:：][0-9٠-٩]{2}.*")) return;
                 try {
                     TextView tv = (TextView) param.thisObject;
-                    int size = (int) tv.getTextSize();
+                    int size = (int) (tv.getTextSize()*1.4f);
                     BitmapDrawable d = new BitmapDrawable(tv.getResources(), getCircle(tv.getContext()));
                     d.setBounds(0, 0, size, size);
                     SpannableStringBuilder b = new SpannableStringBuilder();
@@ -50,6 +55,7 @@ public class MainHook implements IXposedHookLoadPackage {
                     b.append(name).append(" ").append(t);
                     if (showPhoto)
                         b.setSpan(new ImageSpan(d, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    b.setSpan(new StyleSpan(Typeface.BOLD), 0, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     param.args[0] = b;
                 } catch (Throwable e) {
                     XposedBridge.log(e);
