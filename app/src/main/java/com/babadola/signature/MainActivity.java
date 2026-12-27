@@ -1,6 +1,6 @@
 package com.babadola.signature;
 import android.app.Activity; import android.content.SharedPreferences;
-import android.os.Bundle; import android.view.Gravity;
+import android.os.Bundle; import android.provider.Settings; import android.content.Intent; import android.net.Uri; import android.view.Gravity;
 import android.widget.*;
 import java.io.File;
 public class MainActivity extends Activity {
@@ -28,6 +28,15 @@ public class MainActivity extends Activity {
                 File f = new File(dir,"baba.xml");
                 f.setReadable(true,false);
             } catch (Exception e) {}
+            if (!Settings.System.canWrite(this)) {
+                startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                    Uri.parse("package:"+getPackageName())));
+                Toast.makeText(this,"فعل السماح بتعديل إعدادات النظام وارجع احفظ تاني",Toast.LENGTH_LONG).show();
+                return;
+            }
+            Settings.System.putString(getContentResolver(),"baba_name",name.getText().toString().trim());
+            Settings.System.putInt(getContentResolver(),"baba_photo",photo.isChecked()?1:0);
+            Settings.System.putInt(getContentResolver(),"baba_on",on.isChecked()?1:0);
             Toast.makeText(this,"اتحفظ، اعمل ريستارت عشان يطبق",Toast.LENGTH_LONG).show();
         });
         l.addView(save); setContentView(l);

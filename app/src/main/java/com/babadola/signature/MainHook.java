@@ -1,5 +1,5 @@
 package com.babadola.signature;
-import android.content.Context;
+import android.content.Context; import android.provider.Settings;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
@@ -26,16 +26,18 @@ public class MainHook implements IXposedHookLoadPackage {
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
         if (!p.packageName.equals("com.android.systemui")) return;
-        final XSharedPreferences prefs = new XSharedPreferences("com.babadola.signature","baba");
+        
         XposedHelpers.findAndHookMethod(TextView.class, "setText",
             CharSequence.class, TextView.BufferType.class, new XC_MethodHook() {
             protected void beforeHookedMethod(MethodHookParam param) {
                 CharSequence s = (CharSequence) param.args[0];
                 if (s == null) return;
                 String t = s.toString().trim();
-                prefs.reload();
-                String name = prefs.getString("name","بابا دولا");
-                if (!prefs.getBoolean("on",true)) return;
+                TextView tv0 = (TextView) param.thisObject;
+                String name = Settings.System.getString(tv0.getContext().getContentResolver(),"baba_name");
+                if (name == null || name.isEmpty()) name = "بابا دولا";
+                if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
+                boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
                 if (t.length() > 8 || t.contains(name)
                     || !t.matches("^[0-9٠-٩]{1,2}[:：][0-9٠-٩]{2}.*")) return;
                 try {
@@ -44,9 +46,9 @@ public class MainHook implements IXposedHookLoadPackage {
                     BitmapDrawable d = new BitmapDrawable(tv.getResources(), getCircle(tv.getContext()));
                     d.setBounds(0, 0, size, size);
                     SpannableStringBuilder b = new SpannableStringBuilder();
-                    if (prefs.getBoolean("photo",true)) b.append("\uFFFC ");
+                    if (showPhoto) b.append("\uFFFC ");
                     b.append(name).append(" ").append(t);
-                    if (prefs.getBoolean("photo",true))
+                    if (showPhoto)
                         b.setSpan(new ImageSpan(d, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     param.args[0] = b;
                 } catch (Throwable e) {
