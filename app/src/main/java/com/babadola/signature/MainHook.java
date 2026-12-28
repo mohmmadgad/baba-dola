@@ -311,4 +311,32 @@ public class MainHook implements IXposedHookLoadPackage {
             });
         } catch (Exception e) {}
     }
+
+    void hookHomeBar(XC_LoadPackage.LoadPackageParam lpparam) {
+        try {
+            Class<?> launcher = XposedHelpers.findClass("com.android.launcher3.Launcher", lpparam.classLoader);
+            XposedBridge.hookAllMethods(launcher, "onResume", new XC_MethodHook() {
+                protected void afterHookedMethod(MethodHookParam param) {
+                    try {
+                        android.app.Activity a = (android.app.Activity) param.thisObject;
+                        android.view.ViewGroup decor = (android.view.ViewGroup) a.getWindow().getDecorView();
+                        if (decor.findViewWithTag("baba_home_bar") != null) return;
+                        float d = a.getResources().getDisplayMetrics().density;
+                        android.view.View bar = new android.view.View(a);
+                        bar.setTag("baba_home_bar");
+                        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                        g.setColor(android.graphics.Color.argb(235, 255, 255, 255));
+                        g.setCornerRadius(10 * d);
+                        g.setStroke((int) d, android.graphics.Color.argb(70, 0, 0, 0));
+                        bar.setBackground(g);
+                        bar.setElevation(20 * d);
+                        android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams((int) (140 * d), (int) (5 * d));
+                        p.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+                        p.bottomMargin = (int) (8 * d);
+                        decor.addView(bar, p);
+                    } catch (Exception e) {}
+                }
+            });
+        } catch (Exception e) {}
+    }
 }
