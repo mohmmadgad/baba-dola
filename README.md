@@ -1,6 +1,6 @@
 <div align="center">
 
-# 👑 Baba Dola Signature 3.0
+# 👑 Baba Dola Signature 3.0.1
 
 ### Android customization module for LSPosed
 
@@ -40,3 +40,11 @@ The repository includes a GitHub Actions workflow. Open **Actions → Baba Dola 
 ## Signing safety
 
 Never commit `.jks`, `.keystore`, signing passwords, or encoded signing bundles to a public repository. Use GitHub Actions Secrets for release signing. If signing material was already exposed publicly, replace it before using it for releases.
+
+
+## 3.0.1 stability fixes
+
+- Hardened the Save action and made system-setting writes permission-aware.
+- Removed direct SharedPreferences file permission manipulation.
+- Added guarded launches and error handling to the custom Control Center.
+- Made the Control Center activity internal to the app.
