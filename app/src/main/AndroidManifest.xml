@@ -14,7 +14,6 @@
         <meta-data android:name="xposedscope" android:resource="@array/xposed_scope"/>
     
 <activity android:name=".ControlCenterActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
-<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity>
 </application>
 </manifest>
