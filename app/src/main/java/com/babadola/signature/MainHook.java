@@ -1,5 +1,5 @@
 package com.babadola.signature;
-import android.content.Context; import android.provider.Settings;
+import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.provider.Settings;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
@@ -51,6 +51,18 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
                 boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
+                if (t.matches("^[0-9٠-٩]{1,3}%$") && !t.contains("👑")) {
+                    try {
+                        TextView tv = (TextView) param.thisObject;
+                        Intent bat = tv.getContext().registerReceiver(null,
+                            new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                        int st = bat != null ? bat.getIntExtra(BatteryManager.EXTRA_STATUS, -1) : -1;
+                        boolean charging = st == BatteryManager.BATTERY_STATUS_CHARGING
+                            || st == BatteryManager.BATTERY_STATUS_FULL;
+                        param.args[0] = t + (charging ? " ⚡👑" : " 👑");
+                    } catch (Throwable e) { param.args[0] = t + " 👑"; }
+                    return;
+                }
                 boolean isDate = t.matches(".*(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد).*")
                     && t.length() < 40 && !t.contains(name);
                 if (isDate) {
