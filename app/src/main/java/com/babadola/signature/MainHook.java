@@ -36,6 +36,7 @@ public class MainHook implements IXposedHookLoadPackage {
         return circle;
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
+        if (p.packageName.equals("com.android.launcher3")) { hookLauncher(p); return; }
         if (!p.packageName.equals("com.android.systemui")) return;
         XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
             protected void afterHookedMethod(MethodHookParam param) {
@@ -272,6 +273,35 @@ public class MainHook implements IXposedHookLoadPackage {
                 android.view.ViewGroup g = (android.view.ViewGroup) v;
                 for (int i = 0; i < g.getChildCount(); i++) styleDialer(g.getChildAt(i));
             }
+        } catch (Exception e) {}
+    }
+
+    void hookLauncher(XC_LoadPackage.LoadPackageParam lpparam) {
+        try {
+            Class<?> btv = XposedHelpers.findClass("com.android.launcher3.BubbleTextView", lpparam.classLoader);
+            XposedBridge.hookAllMethods(btv, "setIcon", new XC_MethodHook() {
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    try {
+                        android.view.View v = (android.view.View) param.thisObject;
+                        Object tag = v.getTag();
+                        if (tag == null) return;
+                        Object comp = XposedHelpers.callMethod(tag, "getTargetComponent");
+                        if (comp == null) return;
+                        String pkg = ((android.content.ComponentName) comp).getPackageName();
+                        android.graphics.drawable.Drawable icon =
+                            v.getContext().getPackageManager().getApplicationIcon(pkg);
+                        int size = 192;
+                        android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
+                        android.graphics.Canvas canvas = new android.graphics.Canvas(bmp);
+                        android.graphics.Path path = new android.graphics.Path();
+                        path.addRoundRect(new android.graphics.RectF(0, 0, size, size), size * 0.23f, size * 0.23f, android.graphics.Path.Direction.CW);
+                        canvas.clipPath(path);
+                        icon.setBounds(0, 0, size, size);
+                        icon.draw(canvas);
+                        param.args[0] = new android.graphics.drawable.BitmapDrawable(v.getResources(), bmp);
+                    } catch (Exception e) {}
+                }
+            });
         } catch (Exception e) {}
     }
 }
