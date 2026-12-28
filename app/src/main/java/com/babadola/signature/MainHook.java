@@ -43,7 +43,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 final Application app = (Application) param.thisObject;
                 if (!app.getPackageName().equals("com.android.systemui")) return;
                 new Handler(Looper.getMainLooper()).postDelayed(() ->
-                    Toast.makeText(app, "بابا دولا وصل 👑", Toast.LENGTH_LONG).show(), 4000);
+                    Toast.makeText(app, "بابا دولا وصل ", Toast.LENGTH_LONG).show(), 4000);
                 final long[] lastShot = {0};
                 final String[] lastSong = {""};
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
@@ -94,7 +94,7 @@ public class MainHook implements IXposedHookLoadPackage {
                             if (islandView != null) {
                                 String disp = currentSong;
                                 if (disp.length() > 22) disp = disp.substring(0, 22) + "…";
-                                String want = musicPlaying ? "🎵 " + disp : "👑";
+                                String want = musicPlaying ? "🎵 " + disp : "";
                                 if (!want.equals(islandView.getText().toString()))
                                     islandView.setText(want);
                                 islandView.animate()
@@ -129,7 +129,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     try {
                         islandView = new TextView(app);
-                        islandView.setText("👑");
+                        islandView.setText("");
                         islandView.setTextColor(Color.WHITE);
                         islandView.setTextSize(13);
                         islandView.setGravity(Gravity.CENTER);
@@ -188,7 +188,7 @@ public class MainHook implements IXposedHookLoadPackage {
                     TextView nv = (TextView) param.thisObject;
                     if (!pulseViews.contains(nv)) pulseViews.add(nv);
                 }
-                if (t.matches("^[%٪]?[0-9٠-٩]{1,3}[%٪]$") || t.matches("^[%٪][0-9٠-٩]{1,3}$") && !t.contains("👑")) {
+                if (t.matches("^[%٪]?[0-9٠-٩]{1,3}[%٪]$") || t.matches("^[%٪][0-9٠-٩]{1,3}$") && !t.contains("")) {
                     try {
                         TextView tv = (TextView) param.thisObject;
                         Intent bat = tv.getContext().registerReceiver(null,
@@ -196,8 +196,8 @@ public class MainHook implements IXposedHookLoadPackage {
                         int st = bat != null ? bat.getIntExtra(BatteryManager.EXTRA_STATUS, -1) : -1;
                         boolean charging = st == BatteryManager.BATTERY_STATUS_CHARGING
                             || st == BatteryManager.BATTERY_STATUS_FULL;
-                        param.args[0] = t + (charging ? " ⚡👑" : " 👑");
-                    } catch (Throwable e) { param.args[0] = t + " 👑"; }
+                        param.args[0] = t + (charging ? " ⚡" : " ");
+                    } catch (Throwable e) { param.args[0] = t + " "; }
                     return;
                 }
                 boolean isDate = t.matches(".*(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد).*")
