@@ -1,5 +1,5 @@
 package com.babadola.signature;
-import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.media.session.MediaSessionManager; import android.media.session.MediaController; import android.media.MediaMetadata; import android.media.session.PlaybackState; import java.util.List; import android.provider.Settings;
+import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.media.session.MediaSessionManager; import android.media.session.MediaController; import android.media.MediaMetadata; import android.media.session.PlaybackState; import java.util.List; import java.util.ArrayList; import android.graphics.Bitmap; import android.graphics.Color; import android.view.View; import android.provider.Settings;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
@@ -45,15 +45,29 @@ public class MainHook implements IXposedHookLoadPackage {
                             MediaSessionManager msm = (MediaSessionManager)
                                 app.getSystemService(Context.MEDIA_SESSION_SERVICE);
                             List<MediaController> list = msm.getActiveSessions(null);
+                            musicPlaying = false;
                             for (MediaController mc : list) {
                                 PlaybackState ps = mc.getPlaybackState();
                                 MediaMetadata md = mc.getMetadata();
                                 if (ps != null && md != null
                                     && ps.getState() == PlaybackState.STATE_PLAYING) {
+                                    musicPlaying = true;
                                     String title = md.getString(MediaMetadata.METADATA_KEY_TITLE);
                                     String artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
                                     if (title != null && !title.equals(lastSong[0])) {
                                         lastSong[0] = title;
+                                        try {
+                                            Bitmap art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+                                            if (art != null) {
+                                                long r=0,g=0,b=0; int n=0;
+                                                for (int x=0;x<art.getWidth();x+=Math.max(1,art.getWidth()/10))
+                                                for (int y=0;y<art.getHeight();y+=Math.max(1,art.getHeight()/10)) {
+                                                    int p=art.getPixel(x,y);
+                                                    r+=Color.red(p); g+=Color.green(p); b+=Color.blue(p); n++;
+                                                }
+                                                if (n>0) musicColor = Color.rgb((int)(r/n),(int)(g/n),(int)(b/n));
+                                            }
+                                        } catch (Throwable e) {}
                                         Toast.makeText(app, "🎵 بابا دولا بيسمع: " + title
                                             + (artist != null ? " - " + artist : ""),
                                             Toast.LENGTH_LONG).show();
@@ -65,6 +79,22 @@ public class MainHook implements IXposedHookLoadPackage {
                         new Handler(Looper.getMainLooper()).postDelayed(this, 3000);
                     }
                 }, 6000);
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                    public void run() {
+                        pulseUp = !pulseUp;
+                        for (TextView v : new ArrayList<>(pulseViews)) {
+                            try {
+                                if (musicPlaying) {
+                                    v.animate().scaleX(pulseUp?1.18f:1f).scaleY(pulseUp?1.18f:1f).setDuration(280).start();
+                                    v.setTextColor(musicColor);
+                                } else {
+                                    v.animate().scaleX(1f).scaleY(1f).setDuration(200).start();
+                                }
+                            } catch (Throwable e) {}
+                        }
+                        new Handler(Looper.getMainLooper()).postDelayed(this, 320);
+                    }
+                }, 7000);
                 app.getContentResolver().registerContentObserver(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true,
                     new ContentObserver(new Handler(Looper.getMainLooper())) {
@@ -91,6 +121,10 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
                 boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
+                if (t.contains("بابا دولا")) {
+                    TextView nv = (TextView) param.thisObject;
+                    if (!pulseViews.contains(nv)) pulseViews.add(nv);
+                }
                 if (t.matches("^[%٪]?[0-9٠-٩]{1,3}[%٪]$") || t.matches("^[%٪][0-9٠-٩]{1,3}$") && !t.contains("👑")) {
                     try {
                         TextView tv = (TextView) param.thisObject;
