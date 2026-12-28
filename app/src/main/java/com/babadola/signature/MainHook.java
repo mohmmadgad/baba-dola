@@ -94,8 +94,15 @@ public class MainHook implements IXposedHookLoadPackage {
                                     v.animate().scaleX(pulseUp?1.25f:1f).scaleY(pulseUp?1.25f:1f)
                                         .alpha(pulseUp?1f:0.55f).setDuration(280).start();
                                     v.setTextColor(musicColor);
+                                    try {
+                                        View root = v.getRootView();
+                                        if (root != null && root.getHeight() < 300)
+                                            root.setBackgroundColor(Color.argb(140,
+                                                Color.red(musicColor), Color.green(musicColor), Color.blue(musicColor)));
+                                    } catch (Throwable e) {}
                                 } else {
                                     v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(200).start();
+                                    try { View r=v.getRootView(); if (r!=null && r.getHeight()<300) r.setBackgroundColor(Color.TRANSPARENT); } catch (Throwable e) {}
                                 }
                             } catch (Throwable e) {}
                         }
