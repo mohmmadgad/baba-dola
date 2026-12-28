@@ -36,6 +36,7 @@ public class MainHook implements IXposedHookLoadPackage {
         return circle;
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
+        if (lpparam.packageName.equals("com.google.android.dialer")) { hookDialer(lpparam); return; }
         if (!p.packageName.equals("com.android.systemui")) return;
         XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
             protected void afterHookedMethod(MethodHookParam param) {
@@ -235,5 +236,39 @@ public class MainHook implements IXposedHookLoadPackage {
                 }
             }
         });
+    }
+
+    void hookDialer(XC_LoadPackage.LoadPackageParam lpparam) {
+        XposedHelpers.findAndHookMethod(android.app.Activity.class, "onResume",
+            new XC_MethodHook() {
+                protected void afterHookedMethod(MethodHookParam param) {
+                    final android.app.Activity a = (android.app.Activity) param.thisObject;
+                    a.getWindow().getDecorView().postDelayed(() -> styleDialer(a.getWindow().getDecorView()), 300);
+                }
+            });
+    }
+    void styleDialer(android.view.View v) {
+        try {
+            String name = "";
+            try { name = v.getResources().getResourceEntryName(v.getId()); } catch (Exception e) {}
+            if (name.contains("dialpad_key") || name.contains("keypad")) {
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                bg.setColor(android.graphics.Color.rgb(229,229,234));
+                v.setBackground(bg);
+            }
+            if (name.contains("fab") || name.contains("call_button")) {
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                bg.setColor(android.graphics.Color.rgb(52,199,89));
+                v.setBackground(bg);
+            }
+            if (v instanceof android.widget.TextView)
+                ((android.widget.TextView) v).setTextColor(android.graphics.Color.BLACK);
+            if (v instanceof android.view.ViewGroup) {
+                android.view.ViewGroup g = (android.view.ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) styleDialer(g.getChildAt(i));
+            }
+        } catch (Exception e) {}
     }
 }
