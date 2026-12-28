@@ -51,7 +51,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
                 boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
-                if (t.matches("^[0-9٠-٩]{1,3}%$") && !t.contains("👑")) {
+                if (t.matches("^[%٪]?[0-9٠-٩]{1,3}[%٪]$") || t.matches("^[%٪][0-9٠-٩]{1,3}$") && !t.contains("👑")) {
                     try {
                         TextView tv = (TextView) param.thisObject;
                         Intent bat = tv.getContext().registerReceiver(null,
