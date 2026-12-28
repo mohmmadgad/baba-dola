@@ -36,8 +36,14 @@ public class MainHook implements IXposedHookLoadPackage {
         return circle;
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
-        if (p.packageName.equals("com.android.launcher3")) { hookLauncher(p); return; }
-        if (!p.packageName.equals("com.android.systemui")) return;
+        // Keep each hook inside its own process. Unsupported packages are ignored.
+        if ("com.android.launcher3".equals(p.packageName)
+                || "com.oplus.launcher".equals(p.packageName)) {
+            hookLauncher(p);
+            hookHomeBar(p);
+            return;
+        }
+        if (!"com.android.systemui".equals(p.packageName)) return;
         XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
             protected void afterHookedMethod(MethodHookParam param) {
                 final Application app = (Application) param.thisObject;

@@ -39,6 +39,16 @@ public class MainActivity extends Activity {
             Settings.System.putInt(getContentResolver(),"baba_on",on.isChecked()?1:0);
             Toast.makeText(this,"اتحفظ، اعمل ريستارت عشان يطبق",Toast.LENGTH_LONG).show();
         });
-        l.addView(save); setContentView(l);
+        l.addView(save);
+        Button control = new Button(this);
+        control.setText("فتح مركز التحكم المخصص");
+        control.setOnClickListener(v -> startActivity(new Intent(this, ControlCenterActivity.class)));
+        l.addView(control);
+        TextView note = new TextView(this);
+        note.setText("ملاحظة: بعض تعديلات الواجهة تحتاج تفعيل نطاق التطبيق المناسب من LSPosed ثم إعادة تشغيل واجهة النظام.");
+        note.setTextSize(12);
+        note.setPadding(8, 24, 8, 8);
+        l.addView(note);
+        setContentView(l);
     }
 }
