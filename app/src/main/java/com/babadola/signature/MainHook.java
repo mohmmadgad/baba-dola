@@ -1,5 +1,5 @@
 package com.babadola.signature;
-import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.provider.Settings;
+import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.media.session.MediaSessionManager; import android.media.session.MediaController; import android.media.MediaMetadata; import android.media.session.PlaybackState; import java.util.List; import android.provider.Settings;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
@@ -38,6 +38,33 @@ public class MainHook implements IXposedHookLoadPackage {
                 new Handler(Looper.getMainLooper()).postDelayed(() ->
                     Toast.makeText(app, "بابا دولا وصل 👑", Toast.LENGTH_LONG).show(), 4000);
                 final long[] lastShot = {0};
+                final String[] lastSong = {""};
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                    public void run() {
+                        try {
+                            MediaSessionManager msm = (MediaSessionManager)
+                                app.getSystemService(Context.MEDIA_SESSION_SERVICE);
+                            List<MediaController> list = msm.getActiveSessions(null);
+                            for (MediaController mc : list) {
+                                PlaybackState ps = mc.getPlaybackState();
+                                MediaMetadata md = mc.getMetadata();
+                                if (ps != null && md != null
+                                    && ps.getState() == PlaybackState.STATE_PLAYING) {
+                                    String title = md.getString(MediaMetadata.METADATA_KEY_TITLE);
+                                    String artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                                    if (title != null && !title.equals(lastSong[0])) {
+                                        lastSong[0] = title;
+                                        Toast.makeText(app, "🎵 بابا دولا بيسمع: " + title
+                                            + (artist != null ? " - " + artist : ""),
+                                            Toast.LENGTH_LONG).show();
+                                    }
+                                    break;
+                                }
+                            }
+                        } catch (Throwable e) {}
+                        new Handler(Looper.getMainLooper()).postDelayed(this, 3000);
+                    }
+                }, 6000);
                 app.getContentResolver().registerContentObserver(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true,
                     new ContentObserver(new Handler(Looper.getMainLooper())) {
