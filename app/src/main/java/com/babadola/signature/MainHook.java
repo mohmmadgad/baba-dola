@@ -96,7 +96,7 @@ public class MainHook implements IXposedHookLoadPackage {
                                 if (disp.length() > 22) disp = disp.substring(0, 22) + "…";
                                 String want = musicPlaying ? "🎵 " + disp : "";
                                 if (!want.equals(islandView.getText().toString()))
-                                    islandView.setText(want);
+                                    islandView.setText(want); islandView.setVisibility(want.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
                                 islandView.animate()
                                     .scaleX(musicPlaying && pulseUp ? 1.06f : 1f)
                                     .scaleY(musicPlaying && pulseUp ? 1.12f : 1f)
@@ -129,7 +129,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     try {
                         islandView = new TextView(app);
-                        islandView.setText("");
+                        islandView.setText(""); islandView.setVisibility(android.view.View.GONE);
                         islandView.setTextColor(Color.WHITE);
                         islandView.setTextSize(13);
                         islandView.setGravity(Gravity.CENTER);
@@ -188,7 +188,7 @@ public class MainHook implements IXposedHookLoadPackage {
                     TextView nv = (TextView) param.thisObject;
                     if (!pulseViews.contains(nv)) pulseViews.add(nv);
                 }
-                if (t.matches("^[%٪]?[0-9٠-٩]{1,3}[%٪]$") || t.matches("^[%٪][0-9٠-٩]{1,3}$") && !t.contains("")) {
+                if (t.matches("^[%٪]?[0-9٠-٩]{1,3}[%٪]$") || t.matches("^[%٪][0-9٠-٩]{1,3}$")) {
                     try {
                         TextView tv = (TextView) param.thisObject;
                         Intent bat = tv.getContext().registerReceiver(null,
