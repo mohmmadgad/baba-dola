@@ -11,9 +11,11 @@ jobs:
         with: { gradle-version: '8.7' }
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: baba-dola-signing-key
+          path: /home/runner/.android/debug.keystore
+          key: baba-dola-signing-key-v2
+      - run: mkdir -p ~/.android && ls -la ~/.android/ || true
       - run: gradle assembleDebug --no-daemon
+      - run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep SHA256 || true
       - uses: actions/upload-artifact@v4
         with:
           name: Baba-Dola-APK
