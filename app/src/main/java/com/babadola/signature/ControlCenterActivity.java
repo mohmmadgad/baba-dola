@@ -1,4 +1,5 @@
 package com.babadola.signature;
+
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.content.Context;
@@ -12,87 +13,234 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.*;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
 public class ControlCenterActivity extends Activity {
-    boolean torch = false;
-    GradientDrawable bg(int c, float r) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(c); g.setCornerRadius(r); return g;
+    private boolean torchEnabled = false;
+    private CameraManager cameraManager;
+    private String cameraId;
+
+    private GradientDrawable tileBackground(int color) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(22));
+        return d;
     }
-    TextView tile(String label, boolean on, View.OnClickListener l) {
-        TextView t = new TextView(this);
-        t.setText(label); t.setTextColor(Color.WHITE); t.setTextSize(28);
-        t.setGravity(Gravity.CENTER);
-        t.setBackground(bg(on ? Color.parseColor("#0A84FF") : Color.parseColor("#3A3A3C"), 90f));
-        GridLayout.LayoutParams p = new GridLayout.LayoutParams();
-        p.width = 0; p.height = 240; p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-        p.setMargins(14, 14, 14, 14); t.setLayoutParams(p);
-        t.setOnClickListener(l); return t;
+
+    private TextView makeTile(String label, boolean active, View.OnClickListener listener) {
+        TextView tile = new TextView(this);
+        tile.setText(label);
+        tile.setTextColor(Color.WHITE);
+        tile.setTextSize(25);
+        tile.setGravity(Gravity.CENTER);
+        tile.setBackground(tileBackground(active ? Color.rgb(10, 132, 255) : 0xFF3A3A3C));
+        GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+        lp.width = 0;
+        lp.height = dp(76);
+        lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+        lp.setMargins(dp(5), dp(5), dp(5), dp(5));
+        tile.setLayoutParams(lp);
+        tile.setOnClickListener(listener);
+        return tile;
     }
-    void refresh() { recreate(); }
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        getWindow().setStatusBarColor(Color.TRANSPARENT);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(50, 140, 50, 50);
-        root.setBackgroundColor(Color.parseColor("#E61C1C1E"));
-        root.setOnClickListener(v -> finish());
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
-        boolean airplane = Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
-        grid.addView(tile("✈️", airplane, v -> startActivity(new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS))));
-        grid.addView(tile("📶", wifi != null && wifi.isWifiEnabled(), v -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS))));
-        grid.addView(tile("🛜", bt != null && bt.isEnabled(), v -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
-        grid.addView(tile("🔦", torch, v -> {
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        try {
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(0xFF1C1C1E);
+
+            LinearLayout root = new LinearLayout(this);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(dp(16), dp(28), dp(16), dp(20));
+            root.setBackgroundColor(0xFF1C1C1E);
+
+            TextView heading = new TextView(this);
+            heading.setText("مركز التحكم");
+            heading.setTextColor(Color.WHITE);
+            heading.setTextSize(24);
+            heading.setGravity(Gravity.CENTER);
+            root.addView(heading, new LinearLayout.LayoutParams(-1, dp(52)));
+
+            GridLayout grid = new GridLayout(this);
+            grid.setColumnCount(2);
+
+            WifiManager wifi = (WifiManager) getApplicationContext()
+                    .getSystemService(Context.WIFI_SERVICE);
+            boolean wifiOn = false;
             try {
-                CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
-                torch = !torch;
-                cm.setTorchMode(cm.getCameraIdList()[0], torch);
-                ((TextView) v).setBackground(bg(torch ? Color.WHITE : Color.parseColor("#3A3A3C"), 90f));
-            } catch (Exception e) {}
-        }));
-        grid.addView(tile("🌙", false, v -> startActivity(new Intent("android.settings.ZEN_MODE_SETTINGS"))));
-        grid.addView(tile("📷", false, v -> {
-            Intent i = new Intent("android.media.action.IMAGE_CAPTURE");
-            startActivity(i);
-        }));
-        grid.addView(tile("⏰", false, v -> startActivity(new Intent("android.intent.action.SHOW_ALARMS"))));
-        grid.addView(tile("🧮", false, v -> {
-            Intent i = getPackageManager().getLaunchIntentForPackage("com.google.android.calculator");
-            if (i != null) startActivity(i);
-        }));
-        root.addView(grid);
-        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        TextView bl = new TextView(this); bl.setText("☀️  السطوع");
-        bl.setTextColor(Color.WHITE); bl.setTextSize(17); bl.setPadding(10, 50, 10, 10);
-        root.addView(bl);
-        SeekBar bright = new SeekBar(this); bright.setMax(255);
-        try { bright.setProgress(Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS)); } catch (Exception e) {}
-        bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean u) {
-                if (u) Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, Math.max(p, 10));
+                wifiOn = wifi != null && wifi.isWifiEnabled();
+            } catch (Throwable ignored) { }
+
+            BluetoothAdapter bluetooth = null;
+            boolean bluetoothOn = false;
+            try {
+                bluetooth = BluetoothAdapter.getDefaultAdapter();
+                bluetoothOn = bluetooth != null && bluetooth.isEnabled();
+            } catch (Throwable ignored) { }
+
+            boolean airplaneOn = false;
+            try {
+                airplaneOn = Settings.Global.getInt(getContentResolver(),
+                        Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+            } catch (Throwable ignored) { }
+
+            grid.addView(makeTile("✈️", airplaneOn,
+                    v -> launchSettings(Settings.ACTION_AIRPLANE_MODE_SETTINGS)));
+            grid.addView(makeTile("📶", wifiOn,
+                    v -> launchSettings(Settings.ACTION_WIFI_SETTINGS)));
+            grid.addView(makeTile("ᛒ", bluetoothOn,
+                    v -> launchSettings(Settings.ACTION_BLUETOOTH_SETTINGS)));
+
+            grid.addView(makeTile("🔦", false, v -> toggleTorch((TextView) v)));
+            grid.addView(makeTile("🌙", false,
+                    v -> launchSettings("android.settings.ZEN_MODE_SETTINGS")));
+            grid.addView(makeTile("📷", false, v -> {
+                try {
+                    Intent i = new Intent("android.media.action.IMAGE_CAPTURE");
+                    if (i.resolveActivity(getPackageManager()) != null) startActivity(i);
+                    else showMessage("تطبيق الكاميرا غير متاح");
+                } catch (Throwable e) {
+                    showMessage("تعذر فتح الكاميرا");
+                }
+            }));
+            grid.addView(makeTile("⏰", false,
+                    v -> launchSettings("android.intent.action.SHOW_ALARMS")));
+            grid.addView(makeTile("🧮", false, v -> {
+                try {
+                    Intent i = getPackageManager()
+                            .getLaunchIntentForPackage("com.google.android.calculator");
+                    if (i == null) i = getPackageManager()
+                            .getLaunchIntentForPackage("com.android.calculator2");
+                    if (i != null) startActivity(i);
+                    else showMessage("تطبيق الآلة الحاسبة غير موجود");
+                } catch (Throwable e) {
+                    showMessage("تعذر فتح الآلة الحاسبة");
+                }
+            }));
+            root.addView(grid);
+
+            AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+
+            TextView brightnessLabel = makeLabel("☀️  السطوع");
+            root.addView(brightnessLabel);
+            SeekBar brightness = new SeekBar(this);
+            brightness.setMax(255);
+            try {
+                brightness.setProgress(Settings.System.getInt(getContentResolver(),
+                        Settings.System.SCREEN_BRIGHTNESS));
+            } catch (Throwable ignored) { }
+            brightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                    if (!fromUser) return;
+                    if (!Settings.System.canWrite(ControlCenterActivity.this)) {
+                        showMessage("اسمح للتطبيق بتعديل إعدادات النظام أولاً");
+                        return;
+                    }
+                    try {
+                        Settings.System.putInt(getContentResolver(),
+                                Settings.System.SCREEN_BRIGHTNESS, Math.max(value, 10));
+                    } catch (Throwable e) {
+                        showMessage("تعذر تغيير السطوع");
+                    }
+                }
+                public void onStartTrackingTouch(SeekBar bar) { }
+                public void onStopTrackingTouch(SeekBar bar) { }
+            });
+            root.addView(brightness);
+
+            TextView volumeLabel = makeLabel("🔊  الصوت");
+            root.addView(volumeLabel);
+            SeekBar volume = new SeekBar(this);
+            try {
+                if (audio != null) {
+                    volume.setMax(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                    volume.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));
+                }
+            } catch (Throwable ignored) { }
+            volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                    if (fromUser && audio != null) {
+                        try {
+                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
+                        } catch (Throwable e) {
+                            showMessage("تعذر تغيير مستوى الصوت");
+                        }
+                    }
+                }
+                public void onStartTrackingTouch(SeekBar bar) { }
+                public void onStopTrackingTouch(SeekBar bar) { }
+            });
+            root.addView(volume);
+
+            TextView close = makeLabel("اضغط هنا لإغلاق مركز التحكم");
+            close.setGravity(Gravity.CENTER);
+            close.setPadding(0, dp(18), 0, dp(8));
+            close.setOnClickListener(v -> finish());
+            root.addView(close);
+
+            setContentView(root);
+        } catch (Throwable e) {
+            Toast.makeText(this, "تعذر تشغيل مركز التحكم: " + safeMessage(e),
+                    Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    private void toggleTorch(TextView tile) {
+        try {
+            if (cameraManager == null) {
+                cameraManager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+                String[] ids = cameraManager.getCameraIdList();
+                if (ids.length == 0) {
+                    showMessage("الفلاش غير متاح");
+                    return;
+                }
+                cameraId = ids[0];
             }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-        root.addView(bright);
-        TextView vl = new TextView(this); vl.setText("🔊  الصوت");
-        vl.setTextColor(Color.WHITE); vl.setTextSize(17); vl.setPadding(10, 40, 10, 10);
-        root.addView(vl);
-        SeekBar vol = new SeekBar(this);
-        vol.setMax(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-        vol.setProgress(am.getStreamVolume(AudioManager.STREAM_MUSIC));
-        vol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean u) {
-                if (u) am.setStreamVolume(AudioManager.STREAM_MUSIC, p, 0);
-            }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-        root.addView(vol);
-        setContentView(root);
+            torchEnabled = !torchEnabled;
+            cameraManager.setTorchMode(cameraId, torchEnabled);
+            tile.setBackground(tileBackground(torchEnabled
+                    ? Color.rgb(10, 132, 255) : 0xFF3A3A3C));
+        } catch (Throwable e) {
+            torchEnabled = false;
+            showMessage("تعذر تشغيل الفلاش على هذا الجهاز");
+        }
+    }
+
+    private void launchSettings(String action) {
+        try {
+            Intent i = new Intent(action);
+            if (i.resolveActivity(getPackageManager()) != null) startActivity(i);
+            else showMessage("الإعداد غير متاح على هذا الجهاز");
+        } catch (Throwable e) {
+            showMessage("تعذر فتح الإعداد");
+        }
+    }
+
+    private TextView makeLabel(String text) {
+        TextView label = new TextView(this);
+        label.setText(text);
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(17);
+        label.setPadding(dp(8), dp(18), dp(8), dp(6));
+        return label;
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void showMessage(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+    }
+
+    private String safeMessage(Throwable e) {
+        return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
     }
 }
