@@ -13,6 +13,7 @@ public class MainHook implements IXposedHookLoadPackage {
     static boolean musicPlaying = false;
     static int musicColor = Color.WHITE;
     static boolean pulseUp = false;
+    static String currentSong = "";
     static TextView islandView = null;
     static Bitmap circle;
     Bitmap getCircle(Context c) throws Exception {
@@ -61,6 +62,7 @@ public class MainHook implements IXposedHookLoadPackage {
                                     String artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
                                     if (title != null && !title.equals(lastSong[0])) {
                                         lastSong[0] = title;
+                                        currentSong = title;
                                         try {
                                             Bitmap art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
                                             if (art != null) {
