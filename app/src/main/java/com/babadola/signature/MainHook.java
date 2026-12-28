@@ -1,5 +1,5 @@
 package com.babadola.signature;
-import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.provider.Settings;
+import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.provider.Settings;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
@@ -37,6 +37,19 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (!app.getPackageName().equals("com.android.systemui")) return;
                 new Handler(Looper.getMainLooper()).postDelayed(() ->
                     Toast.makeText(app, "بابا دولا وصل 👑", Toast.LENGTH_LONG).show(), 4000);
+                final long[] lastShot = {0};
+                app.getContentResolver().registerContentObserver(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true,
+                    new ContentObserver(new Handler(Looper.getMainLooper())) {
+                        public void onChange(boolean self, Uri uri) {
+                            long now = System.currentTimeMillis();
+                            if (uri != null && uri.toString().contains("screenshot")
+                                && now - lastShot[0] > 3000) {
+                                lastShot[0] = now;
+                                Toast.makeText(app, "اتصورت يا بابا دولا 📸", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
             }
         });
         
