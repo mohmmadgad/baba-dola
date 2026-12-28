@@ -1,1 +1,7 @@
-<resources><string-array name="xposed_scope"><item>com.android.systemui</item></string-array></resources>
+<resources>
+    <string-array name="xposed_scope">
+        <item>com.android.systemui</item>
+        <item>com.android.launcher3</item>
+        <item>com.oplus.launcher</item>
+    </string-array>
+</resources>
