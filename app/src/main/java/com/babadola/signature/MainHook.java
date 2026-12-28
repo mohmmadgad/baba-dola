@@ -36,7 +36,7 @@ public class MainHook implements IXposedHookLoadPackage {
         return circle;
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
-        if (lpparam.packageName.equals("com.google.android.dialer")) { hookDialer(lpparam); return; }
+        if (p.packageName.equals("com.google.android.dialer")) { hookDialer(p); return; }
         if (!p.packageName.equals("com.android.systemui")) return;
         XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
             protected void afterHookedMethod(MethodHookParam param) {
