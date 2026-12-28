@@ -39,6 +39,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (s == null) return;
                 String t = s.toString().trim();
                 TextView tv0 = (TextView) param.thisObject;
+                if (tv0.getTextSize() > 90) return;
                 String name = Settings.System.getString(tv0.getContext().getContentResolver(),"baba_name");
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
