@@ -86,6 +86,17 @@ public class MainHook implements IXposedHookLoadPackage {
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                     public void run() {
                         pulseUp = !pulseUp;
+                        try {
+                            if (islandView != null) {
+                                String want = musicPlaying ? "🎵 " + currentSong : "👑";
+                                if (!want.equals(islandView.getText().toString()))
+                                    islandView.setText(want);
+                                islandView.animate()
+                                    .scaleX(musicPlaying && pulseUp ? 1.06f : 1f)
+                                    .scaleY(musicPlaying && pulseUp ? 1.12f : 1f)
+                                    .setDuration(280).start();
+                            }
+                        } catch (Throwable e) {}
                         for (TextView v : new ArrayList<>(pulseViews)) {
                             try {
                                 if (musicPlaying) {
@@ -109,6 +120,31 @@ public class MainHook implements IXposedHookLoadPackage {
                         new Handler(Looper.getMainLooper()).postDelayed(this, 320);
                     }
                 }, 7000);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    try {
+                        islandView = new TextView(app);
+                        islandView.setText("👑");
+                        islandView.setTextColor(Color.WHITE);
+                        islandView.setTextSize(13);
+                        islandView.setGravity(Gravity.CENTER);
+                        islandView.setPadding(36, 14, 36, 14);
+                        GradientDrawable bg = new GradientDrawable();
+                        bg.setColor(Color.BLACK);
+                        bg.setCornerRadius(60);
+                        islandView.setBackground(bg);
+                        WindowManager wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
+                        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                            WindowManager.LayoutParams.WRAP_CONTENT,
+                            WindowManager.LayoutParams.WRAP_CONTENT,
+                            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                            PixelFormat.TRANSLUCENT);
+                        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                        lp.y = 12;
+                        wm.addView(islandView, lp);
+                    } catch (Throwable e) {}
+                }, 8000);
                 app.getContentResolver().registerContentObserver(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true,
                     new ContentObserver(new Handler(Looper.getMainLooper())) {
