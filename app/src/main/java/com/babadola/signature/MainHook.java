@@ -5,7 +5,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ImageSpan; import android.text.style.StyleSpan; import android.graphics.Typeface;
-import android.widget.TextView;
+import android.widget.TextView; import android.widget.Toast; import android.app.Application; import android.os.Handler; import android.os.Looper;
 import de.robv.android.xposed.*;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public class MainHook implements IXposedHookLoadPackage {
@@ -31,6 +31,14 @@ public class MainHook implements IXposedHookLoadPackage {
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
         if (!p.packageName.equals("com.android.systemui")) return;
+        XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
+            protected void afterHookedMethod(MethodHookParam param) {
+                final Application app = (Application) param.thisObject;
+                if (!app.getPackageName().equals("com.android.systemui")) return;
+                new Handler(Looper.getMainLooper()).postDelayed(() ->
+                    Toast.makeText(app, "بابا دولا وصل 👑", Toast.LENGTH_LONG).show(), 4000);
+            }
+        });
         
         XposedHelpers.findAndHookMethod(TextView.class, "setText",
             CharSequence.class, TextView.BufferType.class, new XC_MethodHook() {
@@ -39,7 +47,6 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (s == null) return;
                 String t = s.toString().trim();
                 TextView tv0 = (TextView) param.thisObject;
-                if (tv0.getTextSize() > 90) return;
                 String name = Settings.System.getString(tv0.getContext().getContentResolver(),"baba_name");
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
