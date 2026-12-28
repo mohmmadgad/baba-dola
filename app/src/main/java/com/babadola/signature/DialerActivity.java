@@ -16,6 +16,7 @@ public class DialerActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setBackgroundColor(Color.WHITE);
+        root.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_LTR);
         display = new TextView(this);
         display.setTextSize(40); display.setTextColor(Color.BLACK);
         display.setGravity(Gravity.CENTER);
@@ -23,18 +24,19 @@ public class DialerActivity extends Activity {
         root.addView(display);
         String[][] keys = {{"1",""},{"2","ABC"},{"3","DEF"},{"4","GHI"},{"5","JKL"},
             {"6","MNO"},{"7","PQRS"},{"8","TUV"},{"9","WXYZ"},{"*",""},{"0","+"},{"#",""}};
+        int size = getResources().getDisplayMetrics().widthPixels / 4 - 30;
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(3);
         for (String[] k : keys) {
             Button btn = new Button(this);
             btn.setText(k[1].isEmpty() ? k[0] : k[0] + "\n" + k[1]);
-            btn.setTextSize(24); btn.setTextColor(Color.BLACK);
+            btn.setTextSize(20); btn.setTextColor(Color.BLACK);
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.OVAL);
             bg.setColor(Color.rgb(229,229,234));
             btn.setBackground(bg);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = 230; lp.height = 230;
+            lp.width = size; lp.height = size;
             lp.setMargins(18, 14, 18, 14);
             btn.setLayoutParams(lp);
             btn.setOnClickListener(v -> { number += k[0]; display.setText(number); });
@@ -53,7 +55,7 @@ public class DialerActivity extends Activity {
         cg.setShape(GradientDrawable.OVAL);
         cg.setColor(Color.rgb(52,199,89));
         call.setBackground(cg);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(230, 230);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(size, size);
         clp.setMargins(18, 20, 18, 20);
         call.setLayoutParams(clp);
         call.setOnClickListener(v -> {
