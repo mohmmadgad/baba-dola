@@ -146,11 +146,15 @@ public class MainHook implements IXposedHookLoadPackage {
                             WindowManager.LayoutParams.WRAP_CONTENT,
                             2006,
                             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                                | 0,
                             PixelFormat.TRANSLUCENT);
                         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
                         lp.y = 12;
                         wm.addView(islandView, lp);
+                        islandView.setOnClickListener(v -> {
+                            islandView.setVisibility(android.view.View.GONE);
+                            islandView.postDelayed(() -> islandView.setVisibility(android.view.View.VISIBLE), 15000);
+                        });
                     } catch (Throwable e) {}
                 }, 8000);
                 app.getContentResolver().registerContentObserver(
