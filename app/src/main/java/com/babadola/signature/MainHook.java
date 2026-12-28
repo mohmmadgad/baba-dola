@@ -243,7 +243,10 @@ public class MainHook implements IXposedHookLoadPackage {
             new XC_MethodHook() {
                 protected void afterHookedMethod(MethodHookParam param) {
                     final android.app.Activity a = (android.app.Activity) param.thisObject;
-                    a.getWindow().getDecorView().postDelayed(() -> styleDialer(a.getWindow().getDecorView()), 300);
+                    android.view.View decor = a.getWindow().getDecorView();
+                    Runnable[] loop = new Runnable[1];
+                    loop[0] = () -> { styleDialer(decor); decor.postDelayed(loop[0], 1000); };
+                    decor.postDelayed(loop[0], 300);
                 }
             });
     }
@@ -255,9 +258,10 @@ public class MainHook implements IXposedHookLoadPackage {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
                 bg.setColor(android.graphics.Color.rgb(229,229,234));
-                v.setBackground(bg);
+                int inset = Math.max(0, (v.getWidth() - v.getHeight()) / 2);
+                v.setBackground(new android.graphics.drawable.InsetDrawable(bg, inset, 6, inset, 6));
             }
-            if (name.contains("fab") || name.contains("call_button")) {
+            if (name.equals("dialpad_fab") && v.getWidth() < 400) {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
                 bg.setColor(android.graphics.Color.rgb(52,199,89));
