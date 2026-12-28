@@ -91,7 +91,9 @@ public class MainHook implements IXposedHookLoadPackage {
                         pulseUp = !pulseUp;
                         try {
                             if (islandView != null) {
-                                String want = musicPlaying ? "🎵 " + currentSong : "👑";
+                                String disp = currentSong;
+                                if (disp.length() > 22) disp = disp.substring(0, 22) + "…";
+                                String want = musicPlaying ? "🎵 " + disp : "👑";
                                 if (!want.equals(islandView.getText().toString()))
                                     islandView.setText(want);
                                 islandView.animate()
@@ -130,6 +132,9 @@ public class MainHook implements IXposedHookLoadPackage {
                         islandView.setTextColor(Color.WHITE);
                         islandView.setTextSize(13);
                         islandView.setGravity(Gravity.CENTER);
+                        islandView.setSingleLine(true);
+                        islandView.setMaxEms(16);
+                        islandView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                         islandView.setPadding(36, 14, 36, 14);
                         GradientDrawable bg = new GradientDrawable();
                         bg.setColor(Color.BLACK);
