@@ -1,5 +1,5 @@
 package com.babadola.signature;
-import android.content.Context; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.media.session.MediaSessionManager; import android.media.session.MediaController; import android.media.MediaMetadata; import android.media.session.PlaybackState; import java.util.List; import java.util.ArrayList; import android.graphics.Bitmap; import android.graphics.Color; import android.view.View; import android.provider.Settings;
+import android.content.Context; import android.view.WindowManager; import android.graphics.PixelFormat; import android.graphics.drawable.GradientDrawable; import android.view.Gravity; import android.content.Intent; import android.content.IntentFilter; import android.os.BatteryManager; import android.database.ContentObserver; import android.provider.MediaStore; import android.net.Uri; import android.media.session.MediaSessionManager; import android.media.session.MediaController; import android.media.MediaMetadata; import android.media.session.PlaybackState; import java.util.List; import java.util.ArrayList; import android.graphics.Bitmap; import android.graphics.Color; import android.view.View; import android.provider.Settings;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.SpannableStringBuilder;
@@ -13,6 +13,7 @@ public class MainHook implements IXposedHookLoadPackage {
     static boolean musicPlaying = false;
     static int musicColor = Color.WHITE;
     static boolean pulseUp = false;
+    static TextView islandView = null;
     static Bitmap circle;
     Bitmap getCircle(Context c) throws Exception {
         if (circle != null) return circle;
