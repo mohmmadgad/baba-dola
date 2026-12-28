@@ -279,8 +279,9 @@ public class MainHook implements IXposedHookLoadPackage {
     void hookLauncher(XC_LoadPackage.LoadPackageParam lpparam) {
         try {
             Class<?> btv = XposedHelpers.findClass("com.android.launcher3.BubbleTextView", lpparam.classLoader);
-            XposedBridge.hookAllMethods(btv, "setIcon", new XC_MethodHook() {
-                protected void beforeHookedMethod(MethodHookParam param) {
+            for (String mName : new String[]{"applyFromShortcutInfo","applyFromWorkspaceItem","applyFromApplicationInfo"})
+            XposedBridge.hookAllMethods(btv, mName, new XC_MethodHook() {
+                protected void afterHookedMethod(MethodHookParam param) {
                     try {
                         android.view.View v = (android.view.View) param.thisObject;
                         Object tag = v.getTag();
@@ -298,7 +299,13 @@ public class MainHook implements IXposedHookLoadPackage {
                         canvas.clipPath(path);
                         icon.setBounds(0, 0, size, size);
                         icon.draw(canvas);
-                        param.args[0] = new android.graphics.drawable.BitmapDrawable(v.getResources(), bmp);
+                        android.graphics.drawable.Drawable nd = new android.graphics.drawable.BitmapDrawable(v.getResources(), bmp);
+                        android.widget.TextView tv = (android.widget.TextView) v;
+                        android.graphics.drawable.Drawable[] cd = tv.getCompoundDrawables();
+                        int sz = cd[1] != null ? cd[1].getBounds().width() : 150;
+                        if (sz <= 0) sz = 150;
+                        nd.setBounds(0, 0, sz, sz);
+                        tv.setCompoundDrawables(null, nd, null, null);
                     } catch (Exception e) {}
                 }
             });
