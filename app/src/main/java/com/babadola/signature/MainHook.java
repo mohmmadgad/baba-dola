@@ -9,6 +9,10 @@ import android.widget.TextView; import android.widget.Toast; import android.app.
 import de.robv.android.xposed.*;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public class MainHook implements IXposedHookLoadPackage {
+    static final List<TextView> pulseViews = new ArrayList<>();
+    static boolean musicPlaying = false;
+    static int musicColor = Color.WHITE;
+    static boolean pulseUp = false;
     static Bitmap circle;
     Bitmap getCircle(Context c) throws Exception {
         if (circle != null) return circle;
