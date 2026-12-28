@@ -89,10 +89,13 @@ public class MainHook implements IXposedHookLoadPackage {
                         for (TextView v : new ArrayList<>(pulseViews)) {
                             try {
                                 if (musicPlaying) {
-                                    v.animate().scaleX(pulseUp?1.18f:1f).scaleY(pulseUp?1.18f:1f).setDuration(280).start();
+                                    if (v.getParent() instanceof android.view.ViewGroup)
+                                        ((android.view.ViewGroup)v.getParent()).setClipChildren(false);
+                                    v.animate().scaleX(pulseUp?1.25f:1f).scaleY(pulseUp?1.25f:1f)
+                                        .alpha(pulseUp?1f:0.55f).setDuration(280).start();
                                     v.setTextColor(musicColor);
                                 } else {
-                                    v.animate().scaleX(1f).scaleY(1f).setDuration(200).start();
+                                    v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(200).start();
                                 }
                             } catch (Throwable e) {}
                         }
@@ -125,7 +128,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
                 boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
-                if (t.contains("بابا دولا")) {
+                if (t.contains("بابا دولا") || t.matches(".*[0-9٠-٩]{1,2}:[0-9٠-٩]{2}.*")) {
                     TextView nv = (TextView) param.thisObject;
                     if (!pulseViews.contains(nv)) pulseViews.add(nv);
                 }
