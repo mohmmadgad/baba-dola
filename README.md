@@ -48,3 +48,24 @@ Never commit `.jks`, `.keystore`, signing passwords, or encoded signing bundles 
 - Removed direct SharedPreferences file permission manipulation.
 - Added guarded launches and error handling to the custom Control Center.
 - Made the Control Center activity internal to the app.
+
+
+## Version 3.1 – Status bar and lock-screen controls
+
+- Adds independent switches for the System UI clock signature and date signature.
+- Keeps the existing custom Control Center and its working brightness/volume/flash controls unchanged.
+- Settings are stored locally and mirrored to Android System Settings when the user grants the app the Modify System Settings permission.
+- System UI changes require the LSPosed `com.android.systemui` scope and a System UI restart/reboot.
+- Lock-screen date styling depends on the text views exposed by the device's System UI; Realme UI may use custom clock views that are not hookable through the generic TextView hook.
+
+This source update has not been built or device-tested in this environment. Build it with the repository GitHub Actions workflow before installing.
+
+
+## Version 3.1.1 – Quickstep stability update
+
+- Removed Launcher/Quickstep from the default LSPosed scope.
+- Launcher package injection is intentionally disabled in this stability build because the previous launcher hooks may conflict with Realme/OPlus Quickstep.
+- System UI remains the only default scope; the custom Control Center remains an in-app activity.
+- Launcher customization is deferred until it can be implemented and tested against the exact Realme launcher classes.
+
+Build with GitHub Actions before installing. Keep the previous APK available so you can roll back if needed.
