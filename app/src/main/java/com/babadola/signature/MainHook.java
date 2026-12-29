@@ -37,10 +37,11 @@ public class MainHook implements IXposedHookLoadPackage {
     }
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam p) {
         // Keep each hook inside its own process. Unsupported packages are ignored.
+        // 3.1.1 stability release: do not inject into Quickstep/Launcher.
+        // Realme/OPlus launcher internals vary by firmware and previously caused
+        // the launcher process to become unresponsive. Keep System UI hooks isolated.
         if ("com.android.launcher3".equals(p.packageName)
                 || "com.oplus.launcher".equals(p.packageName)) {
-            hookLauncher(p);
-            hookHomeBar(p);
             return;
         }
         if (!"com.android.systemui".equals(p.packageName)) return;
@@ -190,6 +191,8 @@ public class MainHook implements IXposedHookLoadPackage {
                 if (name == null || name.isEmpty()) name = "بابا دولا";
                 if (Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_on",1)==0) return;
                 boolean showPhoto = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_photo",1)==1;
+                boolean statusEnabled = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_status",1)==1;
+                boolean lockEnabled = Settings.System.getInt(tv0.getContext().getContentResolver(),"baba_lock",1)==1;
                 if (t.contains("بابا دولا") || t.matches(".*[0-9٠-٩]{1,2}:[0-9٠-٩]{2}.*")) {
                     TextView nv = (TextView) param.thisObject;
                     if (!pulseViews.contains(nv)) pulseViews.add(nv);
@@ -209,6 +212,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 boolean isDate = t.matches(".*(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد).*")
                     && t.length() < 40 && !t.contains(name);
                 if (isDate) {
+                    if (!lockEnabled) return;
                     try {
                         TextView tv = (TextView) param.thisObject;
                         int size = (int) (tv.getTextSize()*1.8f);
@@ -222,8 +226,8 @@ public class MainHook implements IXposedHookLoadPackage {
                     } catch (Throwable e) { XposedBridge.log(e); }
                     return;
                 }
-                if (t.length() > 8 || t.contains(name)
-                    || !t.matches("^[0-9٠-٩]{1,2}[:：][0-9٠-٩]{2}.*")) return;
+                boolean isClock = t.matches("^[0-9٠-٩]{1,2}[:：][0-9٠-٩]{2}.*");
+                if (!isClock || !statusEnabled || t.length() > 16 || t.contains(name)) return;
                 try {
                     TextView tv = (TextView) param.thisObject;
                     int size = (int) (tv.getTextSize()*1.4f);

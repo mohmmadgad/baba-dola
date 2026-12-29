@@ -19,6 +19,8 @@ public class MainActivity extends Activity {
     private EditText nameInput;
     private Switch photoSwitch;
     private Switch signatureSwitch;
+    private Switch statusSwitch;
+    private Switch lockSwitch;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -61,6 +63,18 @@ public class MainActivity extends Activity {
         signatureSwitch.setChecked(prefs.getBoolean("on", true));
         root.addView(signatureSwitch);
 
+        statusSwitch = new Switch(this);
+        statusSwitch.setText("تخصيص شريط الحالة والساعة");
+        statusSwitch.setTextColor(0xFFFFFFFF);
+        statusSwitch.setChecked(prefs.getBoolean("status", true));
+        root.addView(statusSwitch);
+
+        lockSwitch = new Switch(this);
+        lockSwitch.setText("تخصيص التاريخ على شاشة القفل");
+        lockSwitch.setTextColor(0xFFFFFFFF);
+        lockSwitch.setChecked(prefs.getBoolean("lock", true));
+        root.addView(lockSwitch);
+
         Button save = new Button(this);
         save.setText("حفظ");
         save.setOnClickListener(v -> saveSettings());
@@ -102,11 +116,15 @@ public class MainActivity extends Activity {
 
             boolean photo = photoSwitch.isChecked();
             boolean enabled = signatureSwitch.isChecked();
+            boolean status = statusSwitch.isChecked();
+            boolean lock = lockSwitch.isChecked();
 
             boolean saved = prefs.edit()
                     .putString("name", name)
                     .putBoolean("photo", photo)
                     .putBoolean("on", enabled)
+                    .putBoolean("status", status)
+                    .putBoolean("lock", lock)
                     .commit();
 
             if (!saved) {
@@ -116,7 +134,7 @@ public class MainActivity extends Activity {
             }
 
             if (Settings.System.canWrite(this)) {
-                applySystemSettings(name, photo, enabled);
+                applySystemSettings(name, photo, enabled, status, lock);
                 Toast.makeText(this, "تم حفظ الإعدادات بنجاح.",
                         Toast.LENGTH_LONG).show();
             } else {
@@ -138,11 +156,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void applySystemSettings(String name, boolean photo, boolean enabled) {
+    private void applySystemSettings(String name, boolean photo, boolean enabled, boolean status, boolean lock) {
         try {
             Settings.System.putString(getContentResolver(), "baba_name", name);
             Settings.System.putInt(getContentResolver(), "baba_photo", photo ? 1 : 0);
             Settings.System.putInt(getContentResolver(), "baba_on", enabled ? 1 : 0);
+            Settings.System.putInt(getContentResolver(), "baba_status", status ? 1 : 0);
+            Settings.System.putInt(getContentResolver(), "baba_lock", lock ? 1 : 0);
         } catch (Throwable e) {
             Toast.makeText(this, "الإعدادات محفوظة، لكن تعذر تطبيقها على النظام: "
                     + safeMessage(e), Toast.LENGTH_LONG).show();
@@ -156,7 +176,9 @@ public class MainActivity extends Activity {
             applySystemSettings(
                     prefs.getString("name", "بابا دولا"),
                     prefs.getBoolean("photo", true),
-                    prefs.getBoolean("on", true));
+                    prefs.getBoolean("on", true),
+                    prefs.getBoolean("status", true),
+                    prefs.getBoolean("lock", true));
         }
     }
 
